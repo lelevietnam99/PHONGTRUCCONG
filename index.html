@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHONG TRÚC CÔNG — Tổng Hợp Các Cấp Độ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #030510;
+      --card-bg: rgba(13, 19, 42, 0.65);
+      --card-bg-hover: rgba(20, 30, 64, 0.85);
+      --border-glass: rgba(148, 185, 255, 0.2);
+      --border-glow: rgba(96, 218, 255, 0.6);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --gold: #fbbf24;
+      --yt-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ===== COSMIC BACKGROUND ===== */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    .nebula-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 50% at 15% 18%, rgba(109, 40, 217, 0.35), transparent 65%),
+        radial-gradient(ellipse 58% 46% at 85% 22%, rgba(14, 116, 144, 0.3), transparent 65%),
+        radial-gradient(ellipse 60% 52% at 50% 88%, rgba(49, 46, 129, 0.34), transparent 70%),
+        radial-gradient(circle at 78% 72%, rgba(192, 132, 252, 0.16), transparent 48%);
+      animation: nebulaDrift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes nebulaDrift {
+      0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.85; }
+      100% { transform: scale(1.06) translate3d(0, -10px, 0); opacity: 1; }
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, #ffffff 12%, #7dd3fc 52%, #c084fc 88%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.28));
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* ===== CARDS GRID ===== */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px;
+    }
+
+    .level-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .level-card:hover {
+      transform: translateY(-6px);
+      background: var(--card-bg-hover);
+      border-color: var(--border-glow);
+      box-shadow: 0 22px 52px rgba(14, 165, 233, 0.24);
+    }
+
+    /* ===== THUMBNAIL ===== */
+    .thumb-link {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 25%, #1e293b, #070b1a 75%);
+      text-decoration: none;
+    }
+
+    .thumb-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .level-card:hover .thumb-link img {
+      transform: scale(1.06);
+    }
+
+    .thumb-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: radial-gradient(circle at 35% 30%, rgba(56, 189, 248, 0.24), rgba(10, 15, 34, 0.96) 72%);
+      color: #cbd5e1;
+      font-size: 0.85rem;
+    }
+
+    .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(3, 5, 16, 0.8) 0%, rgba(3, 5, 16, 0.14) 50%, rgba(3, 5, 16, 0.06) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease;
+    }
+
+    .play-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .level-card:hover .play-btn {
+      transform: scale(1.1);
+      background: rgba(239, 68, 68, 0.92);
+      border-color: #ffffff;
+    }
+
+    .level-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.88), rgba(124, 58, 237, 0.88));
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      backdrop-filter: blur(6px);
+    }
+
+    .format-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.74);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(6px);
+    }
+
+    /* ===== CARD BODY ===== */
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.4;
+    }
+
+    .card-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.22s ease;
+    }
+
+    .btn-watch {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.28));
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+    }
+
+    .btn-watch:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.4), rgba(168, 85, 247, 0.48));
+      color: #ffffff;
+    }
+
+    .btn-yt {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+    }
+
+    .btn-yt:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #ffffff;
+    }
+
+    /* ===== VIDEO MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 5, 16, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(920px, 100%);
+      background: #0a1024;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .modal-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-link {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .modal-link:hover {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fff;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(248, 113, 113, 0.6);
+    }
+
+    .modal-player {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+
+    .modal-player iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      margin-top: 52px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 32px 14px 56px;
+      }
+      .levels-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Nền vũ trụ động -->
+  <canvas id="cosmos-canvas"></canvas>
+  <div class="nebula-layer"></div>
+
+  <div class="container">
+    <header class="hero">
+      <div class="hero-badge">✦ Lộ Trình Luyện Tập 4 Cấp Độ ✦</div>
+      <h1>PHONG TRÚC CÔNG</h1>
+      <p>Tổng hợp đầy đủ các video hướng dẫn từ Cấp độ 1 đến Cấp độ 4. Nhấn vào thumbnail để mở trên YouTube hoặc chọn xem trực tiếp ngay trên trang.</p>
+    </header>
+
+    <main class="levels-grid" id="levels-grid"></main>
+
+    <footer>
+      <p>✦ PHONG TRÚC CÔNG — Kiên trì luyện tập từng cấp độ ✦</p>
+    </footer>
+  </div>
+
+  <!-- Modal phát video trực tiếp -->
+  <div class="modal-backdrop" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">PHONG TRÚC CÔNG</div>
+        <div class="modal-controls">
+          <a id="modal-yt-link" class="modal-link" href="#" target="_blank" rel="noopener noreferrer">Mở YouTube ↗</a>
+          <button class="modal-close" id="modal-close" aria-label="Đóng">&times;</button>
+        </div>
+      </div>
+      <div class="modal-player">
+        <iframe
+          id="modal-iframe"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VIDEOS = [
+      {
+        level: 'Cấp Độ 1',
+        title: 'PHONG TRÚC CÔNG - CẤP ĐỘ 1',
+        subtitle: 'Nền tảng cơ bản — bước khởi đầu',
+        format: 'YouTube Shorts',
+        videoId: 'dGxv6UdSQHc',
+        url: 'https://youtube.com/shorts/dGxv6UdSQHc?feature=share'
+      },
+      {
+        level: 'Cấp Độ 2',
+        title: 'PHONG TRÚC CÔNG - CẤP ĐỘ 2',
+        subtitle: 'Nâng nhịp độ & phát triển lực búng',
+        format: 'YouTube Shorts',
+        videoId: 'oWaAY6Dm8pc',
+        url: 'https://youtube.com/shorts/oWaAY6Dm8pc?feature=share'
+      },
+      {
+        level: 'Cấp Độ 3',
+        title: 'PHONG TRÚC CÔNG - CẤP ĐỘ 3',
+        subtitle: 'Hoàn thiện kỹ thuật bật nhảy trên không',
+        format: 'YouTube Shorts',
+        videoId: '2Ps9RJjE4cQ',
+        url: 'https://youtube.com/shorts/2Ps9RJjE4cQ?feature=share'
+      },
+      {
+        level: 'Cấp Độ 4',
+        title: 'PHONG TRÚC CÔNG - CẤP ĐỘ 4',
+        subtitle: 'Cấp độ nâng cao — hoàn thiện toàn bài',
+        format: 'YouTube Video',
+        videoId: 'QC7m4NI1mSQ',
+        url: 'https://youtu.be/QC7m4NI1mSQ'
+      }
+    ];
+
+    const THUMB_QUALITIES = ['maxresdefault.jpg', 'sddefault.jpg', 'hqdefault.jpg'];
+
+    function nextThumb(img) {
+      const id = img.dataset.id;
+      const step = parseInt(img.dataset.step || '0', 10) + 1;
+      if (step < THUMB_QUALITIES.length) {
+        img.dataset.step = String(step);
+        img.src = `https://i.ytimg.com/vi/${id}/${THUMB_QUALITIES[step]}`;
+      } else {
+        img.style.display = 'none';
+        const fallback = img.nextElementSibling;
+        if (fallback) fallback.style.display = 'flex';
+      }
+    }
+
+    function checkThumbLoaded(img) {
+      // YouTube trả về ảnh placeholder 120x90 khi không có độ phân giải cao hơn
+      if (img.naturalWidth <= 120) {
+        nextThumb(img);
+      }
+    }
+
+    const grid = document.getElementById('levels-grid');
+    grid.innerHTML = VIDEOS.map((item, idx) => `
+      <article class="level-card">
+        <a
+          class="thumb-link"
+          href="${item.url}"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Mở ${item.title} trên YouTube"
+        >
+          <span class="level-tag">${item.level}</span>
+          <span class="format-tag">${item.format}</span>
+          <img
+            src="https://i.ytimg.com/vi/${item.videoId}/${THUMB_QUALITIES[0]}"
+            alt="${item.title}"
+            loading="lazy"
+            data-id="${item.videoId}"
+            data-step="0"
+            onload="checkThumbLoaded(this)"
+            onerror="nextThumb(this)"
+          />
+          <div class="thumb-fallback">
+            <span>▶</span>
+            <span>${item.title}</span>
+          </div>
+          <div class="thumb-overlay">
+            <div class="play-btn" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"></path>
+              </svg>
+            </div>
+          </div>
+        </a>
+
+        <div class="card-body">
+          <div>
+            <h2 class="card-title">${item.title}</h2>
+            <p class="card-sub">${item.subtitle}</p>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-watch" onclick="openModal(${idx})">
+              ▶ Xem trực tiếp
+            </button>
+            <a class="btn btn-yt" href="${item.url}" target="_blank" rel="noopener noreferrer">
+              Mở YouTube ↗
+            </a>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    // ===== MODAL XEM TRỰC TIẾP =====
+    const modal = document.getElementById('video-modal');
+    const modalIframe = document.getElementById('modal-iframe');
+    const modalTitle = document.getElementById('modal-title');
+    const modalYtLink = document.getElementById('modal-yt-link');
+    const modalClose = document.getElementById('modal-close');
+
+    window.openModal = function (index) {
+      const item = VIDEOS[index];
+      if (!item) return;
+      modalTitle.textContent = item.title;
+      modalYtLink.href = item.url;
+      modalIframe.src = `https://www.youtube.com/embed/${item.videoId}?autoplay=1&rel=0`;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modalIframe.src = '';
+      document.body.style.overflow = '';
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    // ===== HIỆU ỨNG BẦU TRỜI SAO & SAO BĂNG =====
+    (function initCosmos() {
+      const canvas = document.getElementById('cosmos-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0;
+      let h = 0;
+      let stars = [];
+      let meteors = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(260, Math.floor((w * h) / 5500));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.7 + 0.3,
+          baseAlpha: Math.random() * 0.65 + 0.25,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.02 + 0.005,
+          color: Math.random() > 0.78 ? '#bae6fd' : (Math.random() > 0.84 ? '#e9d5ff' : '#ffffff')
+        }));
+      }
+
+      function spawnMeteor() {
+        meteors.push({
+          x: Math.random() * w * 0.85 + w * 0.1,
+          y: Math.random() * h * 0.35,
+          len: Math.random() * 95 + 75,
+          speed: Math.random() * 8 + 10,
+          angle: Math.PI / 4 + (Math.random() * 0.14 - 0.07),
+          alpha: 1
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+
+        for (const s of stars) {
+          s.phase += s.speed;
+          const alpha = s.baseAlpha + Math.sin(s.phase) * 0.3;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.globalAlpha = Math.max(0.1, Math.min(1, alpha));
+          ctx.fill();
+        }
+
+        if (Math.random() < 0.008 && meteors.length < 2) {
+          spawnMeteor();
+        }
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          const dx = Math.cos(m.angle) * m.len;
+          const dy = Math.sin(m.angle) * m.len;
+
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x - dx, m.y - dy);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${m.alpha})`);
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - dx, m.y - dy);
+          ctx.stroke();
+
+          m.x += Math.cos(m.angle) * m.speed;
+          m.y += Math.sin(m.angle) * m.speed;
+          m.alpha -= 0.018;
+
+          if (m.alpha <= 0 || m.x > w + 120 || m.y > h + 120) {
+            meteors.splice(i, 1);
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+  </script>
+</body>
+</html>
